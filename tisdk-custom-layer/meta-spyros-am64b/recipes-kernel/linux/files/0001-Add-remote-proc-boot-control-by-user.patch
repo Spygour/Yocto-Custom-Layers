@@ -1,0 +1,74 @@
+From 5b458b9bb055f895fbfb6446dff88f72f567a18a Mon Sep 17 00:00:00 2001
+From: spygour <spyrosgour@gmail.com>
+Date: Thu, 3 Sep 2026 02:43:21 +0300
+Subject: [PATCH] Add remote proc boot control by user
+
+Signed-off-by: spygour <spyrosgour@gmail.com>
+---
+ drivers/remoteproc/Kconfig               | 19 +++++++++++++++++++
+ drivers/remoteproc/ti_k3_m4_remoteproc.c |  3 +++
+ drivers/remoteproc/ti_k3_r5_remoteproc.c |  4 +++-
+ 3 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/remoteproc/Kconfig b/drivers/remoteproc/Kconfig
+index ee54436fea5a..84a71ecce232 100644
+--- a/drivers/remoteproc/Kconfig
++++ b/drivers/remoteproc/Kconfig
+@@ -380,6 +380,25 @@ config XLNX_R5_REMOTEPROC
+ 
+ 	  It's safe to say N if not interested in using RPU r5f cores.
+ 
++config TI_K3_R5_REMOTEPROC_AUTO_BOOT_DISABLE
++	bool "TI K3 R5 remoteproc auto boot disable"
++	depends on ARCH_K3
++	default n
++	help
++	  If enable disables the autoboot from r5 cores
++
++	  It's safe to say N here if you're not interested in utilizing
++	  a slave processor.
++
++config TI_K3_M4_REMOTEPROC_AUTO_BOOT_DISABLE
++	bool "TI K3 M4 remoteproc auto boot disable"
++	depends on ARCH_K3
++	default n
++	help
++	  If enable disables the autoboot from m4 core
++
++	  It's safe to say N here if you're not interested in utilizing
++	  a slave processor.
+ endif # REMOTEPROC
+ 
+ endmenu
+diff --git a/drivers/remoteproc/ti_k3_m4_remoteproc.c b/drivers/remoteproc/ti_k3_m4_remoteproc.c
+index 3a11fd24eb52..e7160e97469b 100644
+--- a/drivers/remoteproc/ti_k3_m4_remoteproc.c
++++ b/drivers/remoteproc/ti_k3_m4_remoteproc.c
+@@ -57,6 +57,9 @@ static int k3_m4_rproc_probe(struct platform_device *pdev)
+ 	if (!rproc)
+ 		return -ENOMEM;
+ 
++#if IS_ENABLED(CONFIG_TI_K3_M4_REMOTEPROC_AUTO_BOOT_DISABLE)
++	rproc->auto_boot = false;
++#endif
+ 	rproc->has_iommu = false;
+ 	rproc->recovery_disabled = true;
+ 	kproc = rproc->priv;
+diff --git a/drivers/remoteproc/ti_k3_r5_remoteproc.c b/drivers/remoteproc/ti_k3_r5_remoteproc.c
+index 04f23295ffc1..7be6264a52bc 100644
+--- a/drivers/remoteproc/ti_k3_r5_remoteproc.c
++++ b/drivers/remoteproc/ti_k3_r5_remoteproc.c
+@@ -1046,7 +1046,9 @@ static int k3_r5_cluster_rproc_init(struct platform_device *pdev)
+ 			ret = -ENOMEM;
+ 			goto out;
+ 		}
+-
++	#if IS_ENABLED(CONFIG_TI_K3_R5_REMOTEPROC_AUTO_BOOT_DISABLE)
++		rproc->auto_boot = false;
++	#endif
+ 		/* K3 R5s have a Region Address Translator (RAT) but no MMU */
+ 		rproc->has_iommu = false;
+ 		/* error recovery is not supported at present */
+-- 
+2.25.1
+

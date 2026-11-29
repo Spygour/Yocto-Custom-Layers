@@ -1,0 +1,4 @@
+# Editor / IDE files
+.vscode/
+bitbake-cookerdaemon.long
+notes.txt

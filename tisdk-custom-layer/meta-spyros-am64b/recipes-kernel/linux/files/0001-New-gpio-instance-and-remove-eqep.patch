@@ -1,0 +1,56 @@
+From a79645237800da5649a8e67bb6d39e5f22eaaef4 Mon Sep 17 00:00:00 2001
+From: spygour <spyrosgour@gmail.com>
+Date: Fri, 11 Sep 2026 23:52:14 +0300
+Subject: [PATCH] New gpio instance and remove eqep
+
+---
+ arch/arm64/boot/dts/ti/k3-am642-sk.dts | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/ti/k3-am642-sk.dts b/arch/arm64/boot/dts/ti/k3-am642-sk.dts
+index ae79f571819c..c2e9abf4ecab 100644
+--- a/arch/arm64/boot/dts/ti/k3-am642-sk.dts
++++ b/arch/arm64/boot/dts/ti/k3-am642-sk.dts
+@@ -231,6 +231,15 @@ led-7 {
+ 			gpios = <&exp2 7 GPIO_ACTIVE_HIGH>;
+ 		};
+ 	};
++
++	movement_tracker {
++		compatible = "blek,movement-tracker";
++		pinctrl-0 = <&main_move_tracker_gpio_default>;
++		pinctrl-names = "default";
++		gpio = <&main_gpio0 42 GPIO_ACTIVE_HIGH>;
++		interrupt-parent = <&main_gpio0>;
++		interrupts = <42 IRQ_TYPE_EDGE_RISING>;
++	};
+ };
+ 
+ &main_pmx0 {
+@@ -357,6 +366,12 @@ AM64X_IOPAD(0x00ac, PIN_INPUT, 3) /* (R20) GPMC0_CSn1.EQEP0_I */
+ 			AM64X_IOPAD(0x00a8, PIN_INPUT, 3) /* (R19) GPMC0_CSn0.EQEP0_S */
+ 		>;
+ 	};
++
++	main_move_tracker_gpio_default: main-move-tracker-gpio-default-pins {
++		pinctrl-single,pins = <
++			AM64X_IOPAD(0x00ac, PIN_INPUT, 7) /* (R20) GPIO0_42 */
++		>;
++	};
+ };
+ 
+ &main_uart0 {
+@@ -647,9 +662,9 @@ &ecap0 {
+ &eqep0 {
+ 	/* EQEP0_A is available on Pin 18 of header J4 */
+ 	/* EQEP0_B is available on Pin 22 of header J4 */
+-	status = "okay";
+ 	pinctrl-names = "default";
+ 	pinctrl-0 = <&main_eqep0_pins_default>;
++	status = "disabled";
+ };
+ 
+ #define TS_OFFSET(pa, val)     (0x4+(pa)*4) (0x10000 | val)
+-- 
+2.25.1
+
